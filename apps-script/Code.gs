@@ -222,6 +222,7 @@ function doPost(e) {
             result = { visita: yaExistente, cliente: findById_(SHEETS.CLIENTE, body.clienteId) }
             break
           }
+          exigirColumnaAplicacion2_(data)
           var conFoto = conFotoSubida_(data)
           var datosVisita = soloCampos_(conFoto.data, 'visita')
           var visitaCreada
@@ -242,6 +243,7 @@ function doPost(e) {
           break
         }
         case 'updateVisita': {
+          exigirColumnaAplicacion2_(data)
           var conFotoUpdate = conFotoSubida_(data)
           var datosVisitaUpdate = soloCampos_(conFotoUpdate.data, 'visita')
           var visitaActualizada
@@ -361,11 +363,18 @@ function actualizarFotoUsuario_(correo, foto) {
   throw new Error('No se encontró el usuario "' + correo + '".')
 }
 
+// Orden: fecha descendente y, entre visitas del mismo día, la registrada
+// más tarde primero. "fecha" no lleva hora, así que el desempate sale del
+// orden de las filas: appendRow_ siempre agrega al final y editar no mueve
+// la fila. El reverse() deja las más nuevas adelante y el sort (estable en
+// V8) conserva ese orden en los empates. Si se reordena la pestaña "visita"
+// a mano, se pierde el desempate.
 function visitasDeCliente_(clienteId) {
   return findByField_(SHEETS.VISITA, 'clienteId', clienteId)
     .filter(function (v) {
       return v.activo
     })
+    .reverse()
     .sort(function (a, b) {
       return String(b.fecha || '').localeCompare(String(a.fecha || ''))
     })
@@ -398,10 +407,13 @@ function recalcularAgregadosDeCliente_(clienteId) {
   var vistos = {}
   var tipos = []
   for (var i = 0; i < visitas.length; i++) {
-    var tipo = visitas[i].tipoAplicacion
-    if (tipo && !vistos[tipo]) {
-      vistos[tipo] = true
-      tipos.push(tipo)
+    var deLaVisita = [visitas[i].tipoAplicacion, tipoDeAplicacion2_(visitas[i])]
+    for (var j = 0; j < deLaVisita.length; j++) {
+      var tipo = deLaVisita[j]
+      if (tipo && !vistos[tipo]) {
+        vistos[tipo] = true
+        tipos.push(tipo)
+      }
     }
   }
   return updateRowById_(SHEETS.CLIENTE, clienteId, {
@@ -409,6 +421,29 @@ function recalcularAgregadosDeCliente_(clienteId) {
     cantidadVisitas: visitas.length,
     ultimaVisitaFecha: visitas.length ? visitas[0].fecha : '',
   })
+}
+
+// La segunda aplicación de una visita viaja y se guarda como JSON en la
+// columna "aplicacion2" (vacía = una sola aplicación).
+function tipoDeAplicacion2_(visita) {
+  if (!visita.aplicacion2) return ''
+  try {
+    return String(JSON.parse(visita.aplicacion2).tipoAplicacion || '')
+  } catch (err) {
+    return ''
+  }
+}
+
+// Sin la columna, appendRow_/updateRowById_ descartarían la segunda
+// aplicación sin avisar: mejor rechazar el guardado entero. Se llama antes
+// de subir la foto, para no dejar archivos huérfanos en Drive.
+function exigirColumnaAplicacion2_(data) {
+  if (!data.aplicacion2) return
+  var sh = sheet_(SHEETS.VISITA)
+  var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String)
+  if (headers.indexOf('aplicacion2') === -1) {
+    throw new Error('Falta la columna "aplicacion2" en la pestaña "visita" de la hoja.')
+  }
 }
 
 // Al desactivar un cliente, desactiva en cascada sus visitas — si no,
@@ -644,6 +679,7 @@ var CAMPOS_ESCRIBIBLES = {
     'onzasMediosAPuntas',
     'tiempoMediosAPuntas',
     'amonioMediosAPuntas',
+    'aplicacion2',
     'fecha',
     'precio',
     'nota',

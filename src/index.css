@@ -24,13 +24,22 @@
   --btn-hover: #2b2b2b;
   --check-bg: #111111; /* casilla tildada */
   --check-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  /* Check verde sobre fondo oscuro: casilla de Amonio y botón de modo */
+  --check-ok-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --check-ok-btn: #4ade80;
+  /* Rojo pálido del bloque de aplicación / fórmula */
+  --formula-head: #f9e9e8;
+  --formula-bg: #fef8f7;
+  /* Cápsula de éxito: versión suave del verde #3ecf6a de su borde. Opaca,
+     para que no se transparente lo que tiene detrás */
+  --toast-bg: #e2f8e9;
+  --toast-ink: #14532d;
   --danger: #b42318;
   --danger-bg: #fdf1f0;
   --danger-ink: #8f1c13;
   --cumple-bg: #fff8de;
   --cumple-ink: #6e5006;
   --cumple-line: #8a6408;
-  --wa: #0e7a52; /* ícono de WhatsApp */
   --focus: #1d4ed8;
   --focus-bg: #eef3ff;
   --overlay: rgba(17, 17, 17, 0.45);
@@ -66,13 +75,18 @@
   --btn-hover: #c4d8f2;
   --check-bg: #a9c6ec;
   --check-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --check-ok-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23166534' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --check-ok-btn: #166534;
+  --formula-head: #2e2225;
+  --formula-bg: #1e181a;
+  --toast-bg: #1b3325;
+  --toast-ink: #3ecf6a;
   --danger: #ff8a7a;
   --danger-bg: #3a211e;
   --danger-ink: #ffb4a8;
   --cumple-bg: #2a2412;
   --cumple-ink: #f0cd6a;
   --cumple-line: #8a6d1f;
-  --wa: #5fd3a2;
   --focus: #a9c6ec;
   --focus-bg: #1c2533;
   --overlay: rgba(0, 0, 0, 0.65);
@@ -823,7 +837,7 @@ button {
 
 /* Lista de clientes (Home) */
 .planilla--clientes {
-  --cols: 64px minmax(0, 1fr) 170px 100px 150px 80px;
+  --cols: minmax(0, 1fr) 170px 100px 150px;
 }
 
 .planilla--clientes .planilla__nombre {
@@ -846,7 +860,7 @@ button {
 
 @media (max-width: 1023px) {
   .planilla--clientes {
-    --cols: 52px minmax(0, 1fr) 88px 132px 72px;
+    --cols: minmax(0, 1fr) 88px 132px;
   }
   .planilla--clientes .col-tel {
     display: none;
@@ -864,9 +878,8 @@ button {
 
 @media (max-width: 639px) {
   .planilla--clientes {
-    --cols: minmax(0, 1fr) 64px 60px;
+    --cols: minmax(0, 1fr) 64px;
   }
-  .planilla--clientes .col-num,
   .planilla--clientes .col-ultima {
     display: none;
   }
@@ -934,36 +947,6 @@ button {
 
 .tabular {
   font-variant-numeric: tabular-nums;
-}
-
-/* Botón de WhatsApp de cada fila */
-.wa {
-  width: 44px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--wa);
-  padding: 0;
-  transition: background 0.15s, color 0.15s;
-}
-
-.wa:hover {
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-}
-
-.wa:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-@media (pointer: coarse) {
-  .wa {
-    width: 48px;
-    height: 44px;
-  }
 }
 
 /* Historial de visitas (Ficha) */
@@ -1064,6 +1047,15 @@ button {
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Dos tiempos (raíz y puntas) en la misma celda, uno debajo del otro */
+.planilla__tiempos {
+  display: inline-flex;
+  flex-direction: column;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 @media (max-width: 1023px) {
@@ -1290,37 +1282,6 @@ select.barra__campo option {
   flex-wrap: wrap;
 }
 
-.ficha__titulo-wrap {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.ficha__titulos {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ficha__kicker {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.ficha__nombre {
-  font-size: 32px;
-  line-height: 0.95;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  word-break: break-word;
-}
-
 .ficha__acciones {
   display: flex;
   gap: 10px;
@@ -1337,10 +1298,7 @@ select.barra__campo option {
   .ficha__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ficha__nombre {
-    font-size: 26px;
-  }
-  /* En tablet Eliminar y Editar quedan solo con ícono para que el nombre y
+  /* En tablet Eliminar y Editar quedan solo con ícono para que volver y
      las acciones entren en una sola fila. */
   .ficha__cabecera {
     flex-wrap: nowrap;
@@ -1355,8 +1313,8 @@ select.barra__campo option {
 }
 
 @media (max-width: 639px) {
-  .ficha__nombre {
-    font-size: 22px;
+  .ficha__cabecera {
+    flex-wrap: wrap;
   }
   .ficha__acciones {
     width: 100%;
@@ -1439,15 +1397,35 @@ select.barra__campo option {
   bottom: 32px;
   transform: translateX(-50%);
   z-index: 60;
+  width: max-content;
   max-width: calc(100vw - 32px);
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  padding: 12px 22px;
+  border: 2px solid #3ecf6a;
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  padding: 10px 22px;
   font-size: 14px;
   font-weight: 800;
   text-align: center;
   box-shadow: var(--sombra-pop);
-  animation: toast-in 0.2s ease;
+  animation: toast-in 0.22s ease;
+}
+
+.toast--error {
+  border-color: #b42318;
+  background: #b42318;
+  color: #ffffff;
+}
+
+.toast--saliendo {
+  animation: toast-out 0.22s ease forwards;
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
 }
 
 @keyframes toast-in {
@@ -1501,6 +1479,18 @@ select.barra__campo option {
   display: flex;
   flex-direction: column;
   animation: modal-in 0.2s ease;
+}
+
+/* Diálogos de confirmación y aviso: sin las líneas de arriba y abajo (se
+   suma .modal para ganar a las reglas de cada tamaño de pantalla) */
+.modal.modal--sin-rayas .modal__header {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.modal.modal--sin-rayas .modal__footer {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .modal--lg {
@@ -1849,20 +1839,6 @@ select.barra__campo option {
   font-family: inherit;
 }
 
-.input--ancho-responsivo {
-  min-width: calc(var(--autogrow-min-chars, 10) * 1ch);
-}
-
-.autogrow--crece {
-  display: block;
-  width: 100%;
-}
-
-.autogrow--crece .input {
-  width: 100% !important;
-  min-width: 0;
-}
-
 .input--corto {
   width: 100%;
   text-align: center;
@@ -1952,83 +1928,248 @@ select.barra__campo option {
   margin: 0 -14px;
 }
 
-/* Toggle de modo de fórmula (Distinta/Única o Raíz/Medios/Todo) */
-.campo-con-toggle {
+/* "Tipo de aplicación" ocupa solo lo que mide su contenido, con los botones
+   de modo de fórmula pegados a la derecha */
+.tipo-con-modo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 8px;
 }
 
-.campo-con-toggle .select {
-  flex: 1;
-  min-width: 0;
+.select--ajustado {
+  width: auto;
+  max-width: 100%;
 }
 
-.formula-modo-toggle {
+/* Botones de modo de fórmula (ver ModoFormula.jsx): chicos, no agrandan
+   la fila del select */
+.modo-formula {
   display: inline-flex;
-  flex-shrink: 0;
+  max-width: 100%;
   border: 1px solid var(--line);
 }
 
-.formula-modo-toggle__btn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 36px;
+.modo-formula__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
   border: 0;
   background: var(--paper);
   color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
 
-.formula-modo-toggle__btn + .formula-modo-toggle__btn {
+.modo-formula__btn + .modo-formula__btn {
   border-left: 1px solid var(--line);
 }
 
-.formula-modo-toggle__btn--activo {
+.modo-formula__btn--activo {
   background: var(--btn-bg);
   color: var(--btn-fg);
 }
 
+.modo-formula__check {
+  flex-shrink: 0;
+  color: var(--check-ok-btn);
+}
+
 @media (pointer: coarse) {
-  .formula-modo-toggle__btn {
-    width: 44px;
-    height: 42px;
+  .modo-formula__btn {
+    height: 38px;
   }
 }
 
-/* Datos de la visita: Tipo + % canas | Largo + Fecha */
-.grupo-tipo-canas-largo-fecha {
+/* Datos de la visita: % de canas | Largo | Fecha */
+.grupo-datos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 24px;
 }
 
-.grupo-tipo-canas {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px;
-  gap: 16px;
-}
-
-.grupo-largo-fecha {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-}
-
-@media (min-width: 1024px) {
-  .grupo-tipo-canas-largo-fecha {
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
-    gap: 16px 24px;
+@media (max-width: 639px) {
+  .grupo-datos {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .grupo-datos > .field:last-child {
+    grid-column: 1 / -1;
   }
 }
 
-/* Una fila de fórmula: Fórmula (+ Amonio) | Oxigenta | Onzas | Tiempo */
+/* Bloque de una aplicación: tipo, decoloración y fórmula */
+.aplicacion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Envoltorio que desliza su contenido (ver ui/Plegable.jsx) */
+.plegable {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.plegable > * {
+  flex-shrink: 0;
+}
+
+/* Bloque de aplicación (formulario) y de fórmulas (detalle): rojo pálido */
+.visita-seccion--formulas,
+.seccion--formulas {
+  background: var(--formula-bg);
+}
+
+.visita-seccion--formulas > .seccion__titulo,
+.seccion--formulas > .seccion__titulo {
+  background: var(--formula-head);
+}
+
+.seccion--formulas .planilla,
+.seccion--formulas .planilla__fila--cabecera {
+  background: transparent;
+}
+
+.aplicacion__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aplicacion__titulo {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.aplicacion__quitar,
+.aplicacion-agregar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--paper);
+  font-family: inherit;
+  font-weight: 800;
+}
+
+.aplicacion__quitar {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.aplicacion-agregar {
+  min-height: 40px;
+  border: 1.5px dashed var(--ink-3);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.aplicacion-agregar:hover,
+.aplicacion__quitar:hover {
+  background: var(--hover);
+}
+
+@media (pointer: coarse) {
+  .aplicacion__quitar {
+    height: 38px;
+  }
+  .aplicacion-agregar {
+    min-height: 44px;
+  }
+}
+
+.aplicacion__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.aplicacion__datos > .field {
+  max-width: 100%;
+}
+
+/* Tipo y decoloración en una línea: "Rótulo: [control]". Si no entra, lo que
+   sobra baja; el error siempre va en su propio renglón */
+.aplicacion__datos .field {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.aplicacion__datos .field__error {
+  flex-basis: 100%;
+}
+
+/* La lista y los botones de modo bajan por separado, no como un bloque */
+.aplicacion__datos .tipo-con-modo {
+  display: contents;
+}
+
+.aplicacion__decoloracion .input {
+  width: 72px;
+}
+
+/* Una fila de fórmula: Fórmula (+ Amonio) | Oxigenta | Onzas | Tiempo.
+   Las 3 últimas van angostas y juntas; la fórmula se queda con el resto. */
 .formula-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 96px 104px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 72px 56px 92px;
+  gap: 16px 8px;
   align-items: start;
+}
+
+.formula-row > .field:first-child {
+  margin-right: 8px;
+}
+
+/* El valor va pegado a su unidad: "Vol 20", "2 oz", "30 Min". */
+.formula-row .input-con-prefijo {
+  gap: 2px;
+  cursor: text;
+}
+
+.formula-row .input-con-prefijo .autogrow {
+  display: flex;
+  min-width: 0;
+}
+
+/* Sin padding derecho: deja la unidad pegada y da 2px de holgura al ancho
+   que mide AutoGrowInput. */
+.formula-row .input-con-prefijo .input {
+  flex: 0 1 auto;
+  padding-right: 0;
+  text-align: left;
+}
+
+/* Con la unidad detrás (onzas, tiempo): va al final del renglón y el hueco
+   para escribir queda antes ("____ Min"), con el valor pegado a ella. */
+.formula-row .input-con-prefijo--sufijo {
+  gap: 4px;
+}
+
+.formula-row .input-con-prefijo--sufijo .autogrow {
+  flex: 1;
+}
+
+.formula-row .input-con-prefijo--sufijo .input {
+  flex: 1;
+  width: 100% !important;
+  min-width: 0 !important;
+  text-align: right;
 }
 
 .formula-row + .formula-row {
@@ -2042,13 +2183,13 @@ select.barra__campo option {
   min-height: 24px;
 }
 
+.formula-row .field__label {
+  white-space: nowrap;
+}
+
 .formula-row .field__label-row--extra {
   flex-wrap: nowrap;
   gap: 10px;
-}
-
-.formula-row .field__label-row--extra .field__label {
-  white-space: nowrap;
 }
 
 .formula-row .amonio-toggle {
@@ -2061,22 +2202,248 @@ select.barra__campo option {
   min-height: 24px;
 }
 
-/* Tablet: columnas más angostas para que el rótulo y el Amonio de la fórmula
-   entren en una sola línea. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .formula-row {
-    grid-template-columns: minmax(0, 1fr) 84px 68px 80px;
-    gap: 10px;
-  }
-}
-
 @media (max-width: 639px) {
   .formula-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 72px 56px 92px minmax(0, 1fr);
   }
   .formula-row > .field:first-child {
     grid-column: 1 / -1;
+    margin-right: 0;
   }
+}
+
+/* Una sola fórmula para todo: admite un quinto campo, el tiempo de las
+   puntas. Cerrado y abierto tienen la misma cantidad de columnas para que el
+   cambio de anchos se pueda animar. Cerrado, "Tiempo" se ensancha para el
+   botón de agregar, la quinta columna mide 0 y el margen negativo compensa
+   su separación */
+.formula-row--una {
+  grid-template-columns: minmax(0, 1fr) 72px 56px 118px 0px;
+  margin-right: -8px;
+  transition:
+    grid-template-columns 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    column-gap 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-right 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.formula-row--una.formula-row--dos-tiempos {
+  grid-template-columns: minmax(0, 1fr) 72px 56px 84px 80px;
+  margin-right: 0;
+}
+
+/* En celular el segundo tiempo usa el lugar libre a la derecha */
+@media (max-width: 639px) {
+  .formula-row--una {
+    grid-template-columns: 72px 56px 92px minmax(0, 1fr);
+    margin-right: 0;
+  }
+  .formula-row--una.formula-row--dos-tiempos {
+    grid-template-columns: 68px 48px 88px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+}
+
+/* El segundo tiempo se descubre deslizándose. El recorte llega 14px más a la
+   derecha para no cortar la "X" */
+.segundo-tiempo {
+  min-width: 0;
+  overflow: hidden;
+  margin-right: -14px;
+  padding-right: 14px;
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.32s;
+}
+
+.segundo-tiempo--oculto {
+  margin-right: 0;
+  padding-right: 0;
+  opacity: 0;
+  transform: translateX(-12px);
+  visibility: hidden;
+}
+
+/* Campo Fórmula: "30gr 6.5 +" sobre un solo renglón (ver CampoFormula). La
+   "X" del segundo tinte va dentro del mismo renglón */
+.campo-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 41px;
+  border-bottom: 1px solid var(--line);
+  cursor: text;
+}
+
+/* Solo al escribir. Con :focus-within también se encendía al tocar "+" o "X",
+   que pierden el foco enseguida al ocultarse: la raya parpadeaba */
+.campo-formula:has(input:focus) {
+  box-shadow: inset 0 -2px 0 var(--focus);
+}
+
+.campo-formula--error {
+  border-bottom-color: var(--danger);
+}
+
+.campo-formula__tinte,
+.campo-formula__gramos,
+.campo-formula__segundo {
+  display: flex;
+  align-items: center;
+}
+
+.campo-formula__tinte {
+  gap: 8px;
+}
+
+.campo-formula__gramos {
+  gap: 3px;
+}
+
+/* Los números no llevan raya propia: la única es la del renglón */
+.campo-formula .campo-formula__numero {
+  min-height: 32px;
+  padding: 2px;
+  border: 0;
+  box-shadow: none;
+}
+
+.campo-formula .campo-formula__numero:focus {
+  background: var(--focus-bg);
+}
+
+.campo-formula .campo-formula__numero--gramos {
+  padding-right: 0;
+  text-align: right;
+}
+
+.campo-formula__unidad {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.campo-formula__agregar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px dashed var(--ink-3);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.campo-formula__agregar::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.campo-formula__agregar:hover {
+  background: var(--hover);
+}
+
+.campo-formula__segundo {
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.campo-formula__mas {
+  margin-right: 2px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.campo-formula__quitar {
+  margin: 0 4px 0 0;
+}
+
+.plegable--horizontal {
+  flex-direction: row;
+  align-items: center;
+}
+
+/* Fórmula escrita libremente en una visita anterior */
+.formula-anterior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 41px;
+  border-bottom: 1px solid var(--line);
+}
+
+.formula-anterior__texto {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.formula-anterior__cambiar {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Segundo tiempo: botón "+ reloj" para agregarlo, junto al rótulo del primer
+   tiempo. No supera el alto de esa fila, así los renglones no se mueven. */
+.tiempo-agregar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 1px;
+  height: 24px;
+  margin-left: -4px;
+  padding: 0 2px;
+  border: 1.5px dashed var(--ink-3);
+  background: var(--paper);
+  color: var(--ink);
+  /* Reaparece de a poco, mientras la columna vuelve a ensancharse */
+  animation: overlay-in 0.32s ease;
+}
+
+/* Es chico a la vista, pero se puede tocar un poco más afuera */
+.tiempo-agregar::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.tiempo-agregar svg {
+  flex-shrink: 0;
+}
+
+.tiempo-agregar:hover {
+  background: var(--hover);
+}
+
+/* "X" chica junto al rótulo: no cambia el alto de la fila ni el ancho de la
+   columna. El ::before agranda la zona que se puede tocar. */
+.tiempo-quitar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+}
+
+.tiempo-quitar::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
 /* Amonio Sí/No: casillas cuadradas tildables */
@@ -2127,6 +2494,11 @@ select.barra__campo option {
   background-image: var(--check-svg);
 }
 
+/* En Amonio el check va en verde, sobre el mismo fondo de casilla tildada */
+.amonio-toggle__opcion input[type='checkbox']:checked {
+  background-image: var(--check-ok-svg);
+}
+
 .amonio-toggle--error .amonio-toggle__label {
   color: var(--danger);
 }
@@ -2141,34 +2513,6 @@ select.barra__campo option {
 /* Campo condicional (leve animación de entrada) */
 .field--cond {
   animation: aparecer 0.18s ease;
-}
-
-/* Aviso "Copiado de la visita del …" (Nueva visita precargada) */
-.aviso-copia {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px dashed var(--ink-3);
-  background: var(--tint);
-  font-size: 13.5px;
-  color: var(--ink-2);
-}
-
-.aviso-copia svg {
-  flex-shrink: 0;
-}
-
-.aviso-copia strong {
-  color: var(--ink);
-}
-
-/* Fila condicional "Decoloración — etapa" */
-.fila-condicional {
-  margin: 0 -14px;
-  padding: 12px 14px;
-  border-top: 1px solid var(--line-soft);
-  background: var(--tint);
 }
 
 /* ---------- Foto de resultado ---------- */
@@ -2304,6 +2648,40 @@ select.barra__campo option {
 }
 
 /* ---------- Detalle de visita (lectura) ---------- */
+/* Con dos aplicaciones, cada planilla lleva su encabezado. Dentro del
+   recuadro de fórmulas todas las líneas son iguales (finas y suaves); el
+   borde de afuera es el mismo de las demás secciones */
+.detalle-aplicacion + .detalle-aplicacion {
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Sin borde propio: pegado al de la sección se veía del doble de grosor */
+.seccion--formulas .detalle-aplicacion .planilla {
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.seccion--formulas .planilla__fila--cabecera + .planilla__fila {
+  border-top-color: var(--line-soft);
+}
+
+.detalle-aplicacion__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.detalle-aplicacion__titulo span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 .nota-rayada {
   margin: 0;
   min-height: 96px;

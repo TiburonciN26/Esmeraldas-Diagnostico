@@ -1,6 +1,6 @@
 // Componentes de formulario reutilizables (se usan aquí y en el modal de visita).
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 // Envoltura etiqueta + control + error/hint.
 // required no pinta nada en el label (se sacó el asterisco a pedido: "estorbaba"
@@ -59,56 +59,34 @@ export function TextInput({ error, id, className = '', ...props }) {
 
 // Input que arranca angosto (ancho de "minChars" caracteres) y crece con
 // el contenido en vez de ocupar todo el ancho disponible — para campos
-// cortos (fórmula, tiempo) que en 100% width dejan espacio vacío y no
-// entran 3 juntos en una fila. Mide el texto con un <span> espejo (mismo
+// cortos (oxígeno, onzas, tiempo) que en 100% width dejan espacio vacío y
+// no entran 3 juntos en una fila. Mide el texto con un <span> espejo (mismo
 // padding/fuente que .input, position:absolute así no afecta el layout)
 // en vez de depender de field-sizing: content, que todavía no anda parejo
 // en todos los navegadores — clave acá porque esta app se usa sobre todo
 // desde el celular.
-//
-// anchoResponsivo: en vez del "minChars" fijo de siempre (inline, no se
-// puede pisar por CSS), pasa el valor como variable CSS y deja que
-// .input--ancho-responsivo (ver index.css) le sume unos caracteres extra
-// en tablet/desktop — para campos donde interesa que arranquen más anchos
-// en pantallas grandes, sin tocar el mínimo en celular.
-//
-// crecer: en tablet/desktop (ver .autogrow--crece en index.css), en vez de
-// medirse por el contenido, ocupa TODO el espacio libre de la fila — para
-// el campo Fórmula, que si no queda angosto y fijo aunque el modal sea
-// ancho, mientras el resto de la fila (Oxígeno, Tiempo, que sí son cortos
-// a propósito) se ve bien compacta. En celular no cambia nada: sigue
-// midiéndose por contenido, que es lo que hace falta cuando el espacio
-// escasea.
-export function AutoGrowInput({
-  minChars = 10,
-  error,
-  id,
-  className = '',
-  value,
-  anchoResponsivo,
-  crecer,
-  ...props
-}) {
+export function AutoGrowInput({ minChars = 10, error, id, className = '', value, ...props }) {
   const mirrorRef = useRef(null)
-  const [width, setWidth] = useState(null)
+  const inputRef = useRef(null)
 
+  // El ancho se escribe directo en el DOM, no por estado: así ya está puesto
+  // cuando un Plegable que lo contiene mide su tamaño para animarse. Con
+  // estado llegaba tarde y se medía el ancho por defecto del navegador.
   useLayoutEffect(() => {
-    if (mirrorRef.current) setWidth(mirrorRef.current.offsetWidth)
+    const ancho = mirrorRef.current.offsetWidth
+    inputRef.current.style.width = ancho ? `${ancho}px` : ''
   }, [value])
 
-  const estiloAncho = anchoResponsivo
-    ? { '--autogrow-min-chars': minChars }
-    : { minWidth: `${minChars}ch` }
-
   return (
-    <span className={`autogrow ${crecer ? 'autogrow--crece' : ''}`}>
+    <span className="autogrow">
       <span ref={mirrorRef} className="autogrow__mirror" aria-hidden="true">
         {value || ''}
       </span>
       <input
+        ref={inputRef}
         id={id}
-        className={`input ${anchoResponsivo ? 'input--ancho-responsivo' : ''} ${crecer ? 'input--crece' : ''} ${error ? 'input--error' : ''} ${className}`}
-        style={{ width: width ? `${width}px` : undefined, ...estiloAncho }}
+        className={`input ${error ? 'input--error' : ''} ${className}`}
+        style={{ minWidth: `${minChars}ch` }}
         value={value}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error && id ? `${id}-error` : undefined}

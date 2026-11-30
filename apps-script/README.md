@@ -8,6 +8,12 @@ Hoja de datos: https://docs.google.com/spreadsheets/d/1B9bI-cItCoOfyIchsXSuAwtVj
 
 En la pestaña **usuario**, agregá una columna llamada exactamente `codigo` (después de `activo`, o donde quieras, el orden no importa). Ahí va la contraseña de cada persona — usá algo razonablemente largo (mínimo 8-10 caracteres, mezclando letras y números), no un PIN corto: hay un límite de intentos fallidos por correo, pero un código de 4 dígitos sigue siendo fácil de adivinar a mano.
 
+### Columna para la segunda aplicación
+
+En la pestaña **visita**, agregá una columna llamada exactamente `aplicacion2` (al final alcanza). Ahí se guarda la segunda aplicación de una visita (por ejemplo, rayitos después de un baño de color), junta en una sola celda; no la edites a mano. Las filas que ya existen quedan con la celda vacía.
+
+Orden para publicar este cambio: **1)** crear la columna, **2)** publicar el backend (ver "Actualizar una implementación ya publicada") y **3)** recién ahí publicar la web.
+
 ## Paso 1 — subir el código
 
 Hay dos formas. La primera vez conviene la manual (para crear el proyecto); de ahí en adelante, usá `clasp` — copy-pastear a mano es exactamente cómo este repo terminó varias veces con el código local más nuevo que el que estaba realmente publicado.

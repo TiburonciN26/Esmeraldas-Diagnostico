@@ -5,6 +5,7 @@ import { useConfirm, useAlert } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { deleteVisita } from '../../services'
 import { calcularVisibilidad } from '../../utils/visitaLogic'
+import { aplicacionesDeVisita, mismaFormulaEnAmbas, nombreTipos } from '../../utils/aplicaciones'
 import { fmtPrecio, fmtFecha } from '../../utils/format'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
@@ -56,27 +57,12 @@ export default function VisitaDetalleModal() {
       ? clienteDetalle.cliente.nombreCompleto
       : null
 
-  // Visibilidad de campos condicionales (misma lógica que el formulario).
-  const vis = visitaMostrada ? calcularVisibilidad(visitaMostrada) : null
-  const mostrarDecoloracion = vis?.decoloracion
-
-  // Qué fórmula(s) mostrar se decide mirando los datos guardados (qué
-  // campos tienen contenido), no el tipo de aplicación — VisitaModal.jsx
-  // ya se encarga de vaciar el lado que no corresponde al guardar (ver
-  // sanitizar() ahí), así que acá alcanza con esta regla simple para que
-  // convivan "Retoque de raíz" (solo raíz), "Medio a punta" (solo medios),
-  // "Baño de color" (raíz sola, medios sola, o una única para ambas) y el
-  // resto (raíz + medios, iguales o no) sin conocer nada de tipos.
-  const tieneFormulaRaiz = Boolean(visitaMostrada?.formulaRaiz?.trim())
-  const tieneFormulaMedios = Boolean(visitaMostrada?.formulaMediosAPuntas?.trim())
-  const formulasIguales =
-    tieneFormulaRaiz &&
-    tieneFormulaMedios &&
-    visitaMostrada?.formulaRaiz === visitaMostrada?.formulaMediosAPuntas &&
-    visitaMostrada?.oxidanteRaiz === visitaMostrada?.oxidanteMediosAPuntas &&
-    visitaMostrada?.tiempoRaiz === visitaMostrada?.tiempoMediosAPuntas
-  const soloMedios = tieneFormulaMedios && !tieneFormulaRaiz
-  const mostrarMediosAparte = tieneFormulaMedios && !soloMedios && !formulasIguales
+  // 1 o 2 aplicaciones, en el orden en que se hicieron.
+  const aplicaciones = visitaMostrada ? aplicacionesDeVisita(visitaMostrada) : []
+  const dos = aplicaciones.length > 1
+  // Con una sola aplicación la decoloración va junto a los datos de la
+  // visita; con dos, en el encabezado de cada una.
+  const mostrarDecoloracion = !dos && aplicaciones[0] && calcularVisibilidad(aplicaciones[0]).decoloracion
 
   // "Sí"/"No" legible a partir del valor guardado ('si'/'no'/'').
   const etiquetaAmonio = (valor) => (valor === 'si' ? 'Sí' : valor === 'no' ? 'No' : '—')
@@ -111,7 +97,7 @@ export default function VisitaDetalleModal() {
       const { cliente: clienteActualizado } = await deleteVisita(visitaMostrada.id)
       aplicarVisitaEliminada(visitaMostrada.id, visitaMostrada.clienteId, clienteActualizado)
       closeVerVisita()
-      toast('Visita eliminada')
+      toast('Visita eliminada exitosamente D:')
     } catch (err) {
       console.error('Error eliminando la visita:', err)
       await alertar('No se pudo eliminar. Revisá tu conexión e intentá de nuevo.')
@@ -122,7 +108,7 @@ export default function VisitaDetalleModal() {
   // Una fila de la planilla de fórmulas (raíz, medios a puntas o única):
   // Zona | Mezcla | Amonio | Oxigenta | Onzas | Tiempo. data-k da el
   // rótulo de cada celda en celular, donde la cabecera se oculta.
-  const filaFormula = (zona, formula, oxidante, onzas, tiempo, amonio) => (
+  const filaFormula = (zona, formula, oxidante, onzas, tiempo, amonio, tiempoPuntas) => (
     <div className="planilla__fila" key={zona}>
       <span className="planilla__celda planilla__zona">{zona}</span>
       <span className="planilla__celda" data-k="Mezcla">
@@ -138,10 +124,74 @@ export default function VisitaDetalleModal() {
         {conUnidad(onzas, '', ' oz')}
       </span>
       <span className="planilla__celda" data-k="Tiempo">
-        {conUnidad(tiempo, '', ' min')}
+        {tiempoPuntas ? (
+          <span className="planilla__tiempos">
+            <span>Raíz: {conUnidad(tiempo, '', ' min')}</span>
+            <span>Puntas: {conUnidad(tiempoPuntas, '', ' min')}</span>
+          </span>
+        ) : (
+          conUnidad(tiempo, '', ' min')
+        )}
       </span>
     </div>
   )
+
+  // La planilla de fórmulas de una aplicación. Qué filas mostrar se decide
+  // mirando los datos guardados (qué campos tienen contenido), no el tipo —
+  // VisitaModal ya vacía el lado que no corresponde al guardar (ver
+  // limpiarAplicacion), así que acá alcanza con esta regla simple para que
+  // convivan "Retoque de raíz" (solo raíz), "Medio a punta" (solo medios),
+  // "Baño de color" (raíz sola, medios sola, o una única para ambas) y el
+  // resto (raíz + medios, iguales o no) sin conocer nada de tipos.
+  const planillaFormula = (ap) => {
+    const tieneRaiz = Boolean(ap.formulaRaiz.trim())
+    const tieneMedios = Boolean(ap.formulaMediosAPuntas.trim())
+    const iguales = tieneMedios && mismaFormulaEnAmbas(ap)
+    const soloMedios = tieneMedios && !tieneRaiz
+    const mediosAparte = tieneMedios && !soloMedios && !iguales
+    // Misma fórmula con otro tiempo en las puntas: una sola fila, para que no
+    // parezca el doble de preparación.
+    const tiempoPuntas =
+      iguales && ap.tiempoMediosAPuntas && ap.tiempoMediosAPuntas !== ap.tiempoRaiz
+        ? ap.tiempoMediosAPuntas
+        : ''
+    const filaMedios = () =>
+      filaFormula(
+        'Medios a puntas',
+        ap.formulaMediosAPuntas,
+        ap.oxidanteMediosAPuntas,
+        ap.onzasMediosAPuntas,
+        ap.tiempoMediosAPuntas,
+        ap.amonioMediosAPuntas
+      )
+
+    return (
+      <div className="planilla planilla--formula">
+        <div className="planilla__fila planilla__fila--cabecera" aria-hidden="true">
+          <span className="planilla__celda">Zona</span>
+          <span className="planilla__celda">Mezcla</span>
+          <span className="planilla__celda">Amonio</span>
+          <span className="planilla__celda">Oxigenta</span>
+          <span className="planilla__celda">Onzas</span>
+          <span className="planilla__celda">Tiempo</span>
+        </div>
+        {/* Fórmula principal: medios a puntas si es la única cargada, raíz
+            en cualquier otro caso ("Raíz y puntas" cuando coinciden). */}
+        {soloMedios
+          ? filaMedios()
+          : filaFormula(
+              iguales ? 'Raíz y puntas' : 'Raíz',
+              ap.formulaRaiz,
+              ap.oxidanteRaiz,
+              ap.onzasRaiz,
+              ap.tiempoRaiz,
+              ap.amonioRaiz,
+              tiempoPuntas
+            )}
+        {mediosAparte && filaMedios()}
+      </div>
+    )
+  }
 
   // Celda de lectura (rótulo + valor sobre renglón).
   const celda = (rotulo, valor) => (
@@ -218,55 +268,26 @@ export default function VisitaDetalleModal() {
           <section className="seccion">
             <h3 className="seccion__titulo">1. Datos de la visita</h3>
             <div className="celdas" style={{ '--celdas': mostrarDecoloracion ? 4 : 3 }}>
-              {celda('Tipo de aplicación', visitaMostrada.tipoAplicacion)}
+              {celda('Tipo de aplicación', nombreTipos(visitaMostrada))}
               {celda('% de canas', visitaMostrada.porcentajeCanas ? `${visitaMostrada.porcentajeCanas}%` : '')}
               {celda('Largo del cabello', visitaMostrada.largoCabello)}
-              {mostrarDecoloracion && celda('Decoloración — etapa', visitaMostrada.decoloracionEtapa)}
+              {mostrarDecoloracion && celda('Decoloración — etapa', aplicaciones[0].decoloracionEtapa)}
             </div>
           </section>
 
-          {/* Fórmula principal: medios a puntas si es la única cargada,
-              raíz en cualquier otro caso ("Raíz y puntas" cuando ambas
-              coinciden). Medios a puntas como fila APARTE solo cuando de
-              verdad es distinta de la de raíz. */}
-          <section className="seccion">
-            <h3 className="seccion__titulo">{mostrarMediosAparte ? '2. Fórmulas' : '2. Fórmula'}</h3>
-            <div className="planilla planilla--formula">
-              <div className="planilla__fila planilla__fila--cabecera" aria-hidden="true">
-                <span className="planilla__celda">Zona</span>
-                <span className="planilla__celda">Mezcla</span>
-                <span className="planilla__celda">Amonio</span>
-                <span className="planilla__celda">Oxigenta</span>
-                <span className="planilla__celda">Onzas</span>
-                <span className="planilla__celda">Tiempo</span>
-              </div>
-              {soloMedios
-                ? filaFormula(
-                    'Medios a puntas',
-                    visitaMostrada.formulaMediosAPuntas,
-                    visitaMostrada.oxidanteMediosAPuntas,
-                    visitaMostrada.onzasMediosAPuntas,
-                    visitaMostrada.tiempoMediosAPuntas,
-                    visitaMostrada.amonioMediosAPuntas
-                  )
-                : filaFormula(
-                    formulasIguales ? 'Raíz y puntas' : 'Raíz',
-                    visitaMostrada.formulaRaiz,
-                    visitaMostrada.oxidanteRaiz,
-                    visitaMostrada.onzasRaiz,
-                    visitaMostrada.tiempoRaiz,
-                    visitaMostrada.amonioRaiz
-                  )}
-              {mostrarMediosAparte &&
-                filaFormula(
-                  'Medios a puntas',
-                  visitaMostrada.formulaMediosAPuntas,
-                  visitaMostrada.oxidanteMediosAPuntas,
-                  visitaMostrada.onzasMediosAPuntas,
-                  visitaMostrada.tiempoMediosAPuntas,
-                  visitaMostrada.amonioMediosAPuntas
-                )}
-            </div>
+          <section className="seccion seccion--formulas">
+            <h3 className="seccion__titulo">{dos ? '2. Aplicaciones' : '2. Fórmula'}</h3>
+            {!dos
+              ? planillaFormula(aplicaciones[0])
+              : aplicaciones.map((ap, i) => (
+                  <div className="detalle-aplicacion" key={i}>
+                    <h4 className="detalle-aplicacion__titulo">
+                      {i + 1}. {ap.tipoAplicacion}
+                      {ap.decoloracionEtapa && <span>Decoloración: {ap.decoloracionEtapa}</span>}
+                    </h4>
+                    {planillaFormula(ap)}
+                  </div>
+                ))}
           </section>
 
           <section className="seccion">

@@ -39,6 +39,7 @@ export default function Modal({
   centered,
   arriba,
   ancho,
+  sinRayas,
   kicker = 'Esmeraldas Salón & Spa',
 }) {
   const [rendered, setRendered] = useState(open)
@@ -134,7 +135,9 @@ export default function Modal({
     >
       <div
         ref={modalRef}
-        className={`modal modal--${anchoFinal} ${closing ? 'modal--closing' : ''}`}
+        className={`modal modal--${anchoFinal} ${sinRayas ? 'modal--sin-rayas' : ''} ${
+          closing ? 'modal--closing' : ''
+        }`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

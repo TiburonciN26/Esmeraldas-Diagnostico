@@ -1,25 +1,17 @@
-import { Cake, MessageCircle, History } from 'lucide-react'
+import { Cake, History } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
-import { buildWhatsappLink } from '../../utils/whatsapp'
 import { esCumpleanosHoy } from '../../utils/date'
 import { fmtFecha } from '../../utils/format'
 
 // Fila de un cliente en la planilla del Home (estilo cuaderno).
 // - Clic en la fila -> onOpen (navega a la ficha, donde viven Editar/Eliminar)
-// - Botón WhatsApp -> acción propia (con stopPropagation)
-export default function ClienteCard({ cliente, numero, onOpen }) {
+export default function ClienteCard({ cliente, onOpen }) {
   const { prefetchClienteDetalle } = useApp()
-  const waLink = buildWhatsappLink(cliente.telefono)
   const esCumple = esCumpleanosHoy(cliente.fechaCumpleanos)
   // cantidadVisitas/ultimaVisitaFecha: agregados que ya vienen calculados
   // del backend (ver recalcularAgregadosDeCliente_ en Code.gs).
   const cantidadVisitas = Number(cliente.cantidadVisitas) || 0
   const ultima = cliente.ultimaVisitaFecha ? fmtFecha(cliente.ultimaVisitaFecha) : 'Sin visitas'
-
-  const handleWhatsapp = (e) => {
-    e.stopPropagation()
-    if (waLink) window.open(waLink, '_blank', 'noopener,noreferrer')
-  }
 
   const abrir = () => onOpen(cliente.id)
 
@@ -47,8 +39,6 @@ export default function ClienteCard({ cliente, numero, onOpen }) {
       aria-label={`Abrir ficha de ${cliente.nombreCompleto}${esCumple ? ' (cumple años hoy)' : ''}`}
       onKeyDown={handleKeyDown}
     >
-      <span className="planilla__celda planilla__celda--num col-num">{numero})</span>
-
       <span className="planilla__celda celda-nombre">
         <span className="planilla__texto planilla__nombre">{cliente.nombreCompleto}</span>
         {esCumple && (
@@ -77,21 +67,6 @@ export default function ClienteCard({ cliente, numero, onOpen }) {
         style={{ color: cliente.ultimaVisitaFecha ? 'var(--ink-2)' : 'var(--ink-3)' }}
       >
         {ultima}
-      </span>
-
-      <span className="planilla__celda planilla__celda--centro">
-        <button
-          type="button"
-          className="wa"
-          aria-label={`Abrir WhatsApp de ${cliente.nombreCompleto}`}
-          title="Abrir chat de WhatsApp"
-          disabled={!waLink}
-          onClick={handleWhatsapp}
-          onPointerDown={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
-          <MessageCircle size={18} strokeWidth={2.25} />
-        </button>
       </span>
     </div>
   )

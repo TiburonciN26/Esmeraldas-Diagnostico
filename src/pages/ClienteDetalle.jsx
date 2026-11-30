@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext'
 import { deleteCliente } from '../services'
 import Button from '../components/ui/Button'
 import { fmtFecha, fmtDiaMes } from '../utils/format'
+import { nombreTipos } from '../utils/aplicaciones'
 import { esCumpleanosHoy } from '../utils/date'
 import { GROSOR_CABELLO, SI_NO } from '../data/constants'
 
@@ -68,7 +69,7 @@ export default function ClienteDetalle() {
       await deleteCliente(selectedClienteId)
       aplicarClienteEliminado(selectedClienteId)
       goHome()
-      toast('Cliente eliminado')
+      toast('Cliente eliminado exitosamente D:')
     } catch (err) {
       console.error('Error eliminando el cliente:', err)
       await alertar('No se pudo eliminar. Revisá tu conexión e intentá de nuevo.')
@@ -124,12 +125,11 @@ export default function ClienteDetalle() {
   return (
     <div className="ficha">
       <div className="ficha__cabecera">
-        <div className="ficha__titulo-wrap">
+        <div>
           <BotonVolver onClick={goHome} />
-          <div className="ficha__titulos">
-            <span className="ficha__kicker">Ficha del cliente</span>
-            <h2 className="ficha__nombre">{cliente.nombreCompleto}</h2>
-          </div>
+          {/* Solo para lectores de pantalla: en la vista el nombre ya está
+              en "Datos del cliente". */}
+          <h2 className="sr-only">{cliente.nombreCompleto}</h2>
         </div>
         <div className="ficha__acciones">
           <Button
@@ -235,7 +235,7 @@ export default function ClienteDetalle() {
                 onClick={() => handleVerVisita(v)}
                 role="button"
                 tabIndex={0}
-                aria-label={`Ver visita del ${fmtFecha(v.fecha)}, ${v.tipoAplicacion}${i === 0 ? ' (última visita)' : ''}`}
+                aria-label={`Ver visita del ${fmtFecha(v.fecha)}, ${nombreTipos(v)}${i === 0 ? ' (última visita)' : ''}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
@@ -249,7 +249,7 @@ export default function ClienteDetalle() {
                   {i === 0 && <span className="badge-ultima">Última</span>}
                 </span>
                 <span className="planilla__celda">
-                  <span className="planilla__texto planilla__tipo">{v.tipoAplicacion}</span>
+                  <span className="planilla__texto planilla__tipo">{nombreTipos(v)}</span>
                 </span>
                 <span className="planilla__celda col-color">
                   <span className="planilla__texto">{v.colorObtenido}</span>

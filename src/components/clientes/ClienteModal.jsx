@@ -164,7 +164,9 @@ export default function ClienteModal() {
       )
       aplicarClienteGuardado(resultado)
       closeClienteModal()
-      toast(esEdicion ? 'Cliente actualizado' : 'Cliente creado')
+      toast(
+        esEdicion ? 'Cliente actualizado exitosamente :D' : 'Cliente registrado exitosamente :D'
+      )
     } catch (err) {
       console.error('Error guardando cliente:', err)
       setSaveError('No se pudo guardar. Revisá tu conexión e intentá de nuevo.')

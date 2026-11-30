@@ -189,7 +189,6 @@ export default function Home() {
             <CabeceraClientes />
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="planilla__fila">
-                <span className="planilla__celda col-num" />
                 <span className="planilla__celda">
                   <span className="skeleton skeleton--line skeleton--line-lg" />
                 </span>
@@ -202,7 +201,6 @@ export default function Home() {
                 <span className="planilla__celda col-ultima">
                   <span className="skeleton skeleton--line" />
                 </span>
-                <span className="planilla__celda" />
               </div>
             ))}
           </div>
@@ -240,8 +238,8 @@ export default function Home() {
       ) : (
         <div className="planilla planilla--clientes">
           <CabeceraClientes />
-          {clientesFiltrados.map((cliente, i) => (
-            <ClienteCard key={cliente.id} cliente={cliente} numero={i + 1} onOpen={goDetalleCliente} />
+          {clientesFiltrados.map((cliente) => (
+            <ClienteCard key={cliente.id} cliente={cliente} onOpen={goDetalleCliente} />
           ))}
           <div className="planilla__pie">
             <strong>
@@ -260,12 +258,10 @@ export default function Home() {
 function CabeceraClientes() {
   return (
     <div className="planilla__fila planilla__fila--cabecera" aria-hidden="true">
-      <span className="planilla__celda col-num">N°</span>
       <span className="planilla__celda">Nombre y apellido</span>
       <span className="planilla__celda col-tel">Teléfono</span>
       <span className="planilla__celda planilla__celda--centro">Visitas</span>
       <span className="planilla__celda col-ultima">Última visita</span>
-      <span className="planilla__celda planilla__celda--centro">Chat</span>
     </div>
   )
 }

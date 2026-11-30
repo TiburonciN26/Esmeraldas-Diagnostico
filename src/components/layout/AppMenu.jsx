@@ -69,9 +69,10 @@ export default function AppMenu() {
     try {
       const dataUrl = await comprimirImagen(file, { maxDim: 256, calidad: 0.8 })
       await actualizarFoto(dataUrl)
+      toast('Foto de perfil actualizada exitosamente :D')
     } catch (err) {
       console.error('Error subiendo la foto de perfil:', err)
-      toast('No se pudo subir la foto. Probá de nuevo.')
+      toast('No se pudo subir la foto. Probá de nuevo.', { error: true })
     } finally {
       setSubiendoFoto(false)
     }

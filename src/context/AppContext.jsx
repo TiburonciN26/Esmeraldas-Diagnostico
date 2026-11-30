@@ -155,7 +155,9 @@ export function AppProvider({ children }) {
   )
 
   // Mismo orden que visitasDeCliente_ en el backend (fecha descendente,
-  // comparación de strings ISO "YYYY-MM-DD" = comparación cronológica).
+  // comparación de strings ISO "YYYY-MM-DD" = comparación cronológica). En
+  // un empate de fecha se respeta el orden de entrada (sort estable), así que
+  // la lista ya tiene que venir con la registrada más tarde primero.
   const ordenarVisitas = (visitas) =>
     [...visitas].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
 
@@ -192,10 +194,15 @@ export function AppProvider({ children }) {
       setClienteDetalleCache((cache) => {
         const entry = cache[visita.clienteId]
         if (!entry) return cache
-        const sinEsa = entry.visitas.filter((v) => v.id !== visita.id)
+        // Una visita nueva entra adelante (gana los empates de fecha); una
+        // editada se reemplaza en su lugar para no cambiar su turno.
+        const yaEstaba = entry.visitas.some((v) => v.id === visita.id)
+        const lista = yaEstaba
+          ? entry.visitas.map((v) => (v.id === visita.id ? visita : v))
+          : [visita, ...entry.visitas]
         return {
           ...cache,
-          [visita.clienteId]: { ...entry, visitas: ordenarVisitas([...sinEsa, visita]) },
+          [visita.clienteId]: { ...entry, visitas: ordenarVisitas(lista) },
         }
       })
       aplicarClienteActualizado(cliente)

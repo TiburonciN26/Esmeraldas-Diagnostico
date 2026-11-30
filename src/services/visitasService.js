@@ -19,6 +19,8 @@ export const visitaVacia = {
   onzasMediosAPuntas: '',
   tiempoMediosAPuntas: '',
   amonioMediosAPuntas: '',
+  // Segunda aplicación como JSON (ver utils/aplicaciones.js); '' = una sola.
+  aplicacion2: '',
   fecha: '',
   precio: '',
   nota: '',

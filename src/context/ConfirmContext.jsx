@@ -48,6 +48,7 @@ export function ConfirmProvider({ children }) {
         open={Boolean(dialog)}
         ancho="sm"
         centered
+        sinRayas
         title={dialogMostrado?.title || (dialogMostrado?.tipo === 'alert' ? 'Aviso' : 'Confirmar')}
         onClose={() => cerrar(dialogMostrado?.tipo === 'alert' ? undefined : false)}
         footer={
